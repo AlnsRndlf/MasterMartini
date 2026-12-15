@@ -5,6 +5,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
@@ -15,18 +17,21 @@ import androidx.navigation.navArgument
 import cl.duoc.mastermartini.ui.screens.ContenidoDetalleScreen
 import cl.duoc.mastermartini.ui.screens.ContenidoFormularioScreen
 import cl.duoc.mastermartini.ui.screens.ContenidoListaScreen
+import cl.duoc.mastermartini.ui.screens.DirectorioClientesScreen
 import cl.duoc.mastermartini.ui.screens.HomeScreen
+import cl.duoc.mastermartini.ui.screens.LoginScreen
 import cl.duoc.mastermartini.ui.screens.PerfilScreen
+import cl.duoc.mastermartini.ui.screens.PostScreen
+import cl.duoc.mastermartini.ui.screens.RecuperarClaveScreen
 import cl.duoc.mastermartini.ui.screens.RegistroScreen
 import cl.duoc.mastermartini.ui.screens.ResumenRegistroScreen
 import cl.duoc.mastermartini.ui.screens.SettingsScreen
 import cl.duoc.mastermartini.viewmodel.ContenidoViewModel
 import cl.duoc.mastermartini.viewmodel.EstadoViewModel
 import cl.duoc.mastermartini.viewmodel.MainViewModel
+import cl.duoc.mastermartini.viewmodel.PostViewModel
 import cl.duoc.mastermartini.viewmodel.UsuarioViewModel
 import kotlinx.coroutines.flow.collectLatest
-import cl.duoc.mastermartini.ui.screens.PostScreen
-import cl.duoc.mastermartini.viewmodel.PostViewModel
 
 @Composable
 fun AppNavigation(
@@ -39,6 +44,8 @@ fun AppNavigation(
     postViewModel: PostViewModel = viewModel()
 ) {
     val navController = rememberNavController()
+    val estadoUsuario by usuarioViewModel.estado.collectAsState()
+    val rolActivo = estadoUsuario.rolEnum
 
     LaunchedEffect(key1 = Unit) {
         mainViewModel.navigationEvents.collectLatest { event ->
@@ -56,7 +63,7 @@ fun AppNavigation(
                             }
                         }
                         launchSingleTop = event.singleTop
-                        restoreState = true
+                        restoreState = event.popUpToRoute == null
                     }
                 }
                 is NavigationEvent.PopBackStack -> navController.popBackStack()
@@ -67,12 +74,37 @@ fun AppNavigation(
 
     NavHost(
         navController = navController,
-        startDestination = Screen.Home.route,
+        startDestination = Screen.Login.route,
         enterTransition = { fadeIn(animationSpec = tween(350)) },
         exitTransition = { fadeOut(animationSpec = tween(350)) }
     ) {
+        composable(route = Screen.Login.route) {
+            LoginScreen(
+                mainViewModel = mainViewModel,
+                usuarioViewModel = usuarioViewModel
+            )
+        }
+
+        composable(route = Screen.RecuperarClave.route) {
+            RecuperarClaveScreen(
+                mainViewModel = mainViewModel,
+                usuarioViewModel = usuarioViewModel
+            )
+        }
+
         composable(route = Screen.Home.route) {
-            HomeScreen(viewModel = mainViewModel)
+            HomeScreen(
+                viewModel = mainViewModel,
+                usuarioViewModel = usuarioViewModel,
+                contenidoViewModel = contenidoViewModel
+            )
+        }
+
+        composable(route = Screen.DirectorioClientes.route) {
+            DirectorioClientesScreen(
+                mainViewModel = mainViewModel,
+                usuarioViewModel = usuarioViewModel
+            )
         }
 
         composable(route = Screen.Profile.route) {
@@ -85,7 +117,8 @@ fun AppNavigation(
         composable(route = Screen.Settings.route) {
             SettingsScreen(
                 viewModel = mainViewModel,
-                estadoViewModel = estadoViewModel
+                estadoViewModel = estadoViewModel,
+                rolUsuario = rolActivo
             )
         }
 
@@ -106,14 +139,17 @@ fun AppNavigation(
         composable(route = Screen.Catalogo.route) {
             ContenidoListaScreen(
                 mainViewModel = mainViewModel,
-                contenidoViewModel = contenidoViewModel
+                contenidoViewModel = contenidoViewModel,
+                rolUsuario = rolActivo
             )
         }
 
         composable(route = Screen.FormularioContenido.route) {
             ContenidoFormularioScreen(
                 mainViewModel = mainViewModel,
-                contenidoViewModel = contenidoViewModel
+                contenidoViewModel = contenidoViewModel,
+                contenidoIdEdicion = null,
+                rolUsuario = rolActivo
             )
         }
 
@@ -125,17 +161,21 @@ fun AppNavigation(
             ContenidoDetalleScreen(
                 contenidoId = id,
                 mainViewModel = mainViewModel,
-                contenidoViewModel = contenidoViewModel
+                contenidoViewModel = contenidoViewModel,
+                rolUsuario = rolActivo
             )
         }
 
         composable(
             route = "editar_contenido_page/{itemId}",
             arguments = listOf(navArgument("itemId") { type = NavType.StringType })
-        ) {
+        ) { backStackEntry ->
+            val id = backStackEntry.arguments?.getString("itemId")?.toIntOrNull()
             ContenidoFormularioScreen(
                 mainViewModel = mainViewModel,
-                contenidoViewModel = contenidoViewModel
+                contenidoViewModel = contenidoViewModel,
+                contenidoIdEdicion = id,
+                rolUsuario = rolActivo
             )
         }
 
@@ -143,7 +183,8 @@ fun AppNavigation(
             PostScreen(
                 viewModel = postViewModel,
                 onBackClick = { mainViewModel.navigateBack() },
-                onNavigate = { destino -> mainViewModel.navigateTo(destino) }
+                onNavigate = { destino -> mainViewModel.navigateTo(destino) },
+                rolUsuario = rolActivo
             )
         }
     }

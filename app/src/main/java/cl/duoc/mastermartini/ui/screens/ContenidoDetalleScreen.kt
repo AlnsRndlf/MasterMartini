@@ -51,6 +51,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+import cl.duoc.mastermartini.model.RolUsuario
 import cl.duoc.mastermartini.navigation.Screen
 import cl.duoc.mastermartini.ui.components.MasterMartiniBottomBar
 import cl.duoc.mastermartini.ui.components.MasterMartiniTopBar
@@ -62,7 +63,8 @@ import coil.compose.AsyncImage
 fun ContenidoDetalleScreen(
     contenidoId: Int,
     mainViewModel: MainViewModel,
-    contenidoViewModel: ContenidoViewModel
+    contenidoViewModel: ContenidoViewModel,
+    rolUsuario: RolUsuario = RolUsuario.CLIENTE
 ) {
     val lista by contenidoViewModel.todosLosContenidos.collectAsState()
     val contenido = lista.find { it.id == contenidoId }
@@ -97,7 +99,8 @@ fun ContenidoDetalleScreen(
         bottomBar = {
             MasterMartiniBottomBar(
                 currentRoute = Screen.Catalogo.route,
-                onNavigate = { destino -> mainViewModel.navigateTo(destino) }
+                onNavigate = { destino -> mainViewModel.navigateTo(destino) },
+                rolUsuario = rolUsuario
             )
         }
     ) { innerPadding ->
@@ -220,39 +223,45 @@ fun ContenidoDetalleScreen(
                     }
                 }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Button(
-                        onClick = {
-                            contenidoViewModel.cargarParaEditar(contenido.id)
-                            mainViewModel.navigateTo(Screen.EditarContenido(contenido.id.toString()))
-                        },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(58.dp)
+                if (rolUsuario.puedeEditarContenido || rolUsuario.puedeEliminarContenido) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Icon(Icons.Default.Edit, contentDescription = null)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("Editar")
-                    }
+                        if (rolUsuario.puedeEditarContenido) {
+                            Button(
+                                onClick = {
+                                    contenidoViewModel.cargarParaEditar(contenido.id)
+                                    mainViewModel.navigateTo(Screen.EditarContenido(contenido.id.toString()))
+                                },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(58.dp)
+                            ) {
+                                Icon(Icons.Default.Edit, contentDescription = null)
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text("Editar")
+                            }
+                        }
 
-                    Button(
-                        onClick = {
-                            contenidoViewModel.eliminarContenido(contenido)
-                            mainViewModel.navigateBack()
-                        },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(58.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.error
-                        )
-                    ) {
-                        Icon(Icons.Default.Delete, contentDescription = null)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("Eliminar")
+                        if (rolUsuario.puedeEliminarContenido) {
+                            Button(
+                                onClick = {
+                                    contenidoViewModel.eliminarContenido(contenido)
+                                    mainViewModel.navigateBack()
+                                },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(58.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.error
+                                )
+                            ) {
+                                Icon(Icons.Default.Delete, contentDescription = null)
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text("Eliminar")
+                            }
+                        }
                     }
                 }
             }

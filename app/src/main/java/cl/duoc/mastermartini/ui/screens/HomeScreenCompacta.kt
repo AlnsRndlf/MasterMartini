@@ -14,10 +14,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.PlayCircle
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Restaurant
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -35,20 +38,25 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import cl.duoc.mastermartini.R
+import cl.duoc.mastermartini.model.RolUsuario
 import cl.duoc.mastermartini.ui.theme.MasterMartiniTheme
 
 @Composable
 fun HomeScreenCompacta(
+    rolUsuario: RolUsuario = RolUsuario.CLIENTE,
+    nombreUsuario: String = "",
     onIrACatalogo: () -> Unit = {},
     onIrARegistro: () -> Unit = {},
-    onIrASubirContenido: () -> Unit = {}
+    onIrASubirContenido: () -> Unit = {},
+    onIrADirectorio: () -> Unit = {},
+    onIrAComunidad: () -> Unit = {}
 ) {
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(all = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(space = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(space = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Image(
@@ -56,15 +64,21 @@ fun HomeScreenCompacta(
             contentDescription = "Logo Master Martini",
             modifier = Modifier
                 .fillMaxWidth()
-                .height(height = 140.dp),
+                .height(height = 125.dp),
             contentScale = ContentScale.Fit
         )
 
         Text(
-            text = "¡Bienvenido, Emprendedor Gastronómico!",
+            text = if (nombreUsuario.isNotBlank()) "¡Bienvenido, $nombreUsuario!"
+            else "¡Bienvenido, Emprendedor Gastronómico!",
             color = MaterialTheme.colorScheme.primary,
             style = MaterialTheme.typography.titleLarge,
             textAlign = TextAlign.Center
+        )
+
+        AssistChip(
+            onClick = {},
+            label = { Text("Perfil activo: ${rolUsuario.etiqueta}") }
         )
 
         Card(
@@ -87,12 +101,12 @@ fun HomeScreenCompacta(
                     )
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
-                        text = "Contenidos de Valor",
+                        text = "Accesos de tu Rol",
                         style = MaterialTheme.typography.titleMedium
                     )
                 }
                 Text(
-                    text = "Explora recetas simples, videos técnicos y cursos en chocolatería, pastelería de vitrina, heladería, bollería y horneo.",
+                    text = rolUsuario.descripcion,
                     style = MaterialTheme.typography.bodyLarge
                 )
             }
@@ -112,29 +126,58 @@ fun HomeScreenCompacta(
             Text(text = "Explorar Recetas y Cursos", style = MaterialTheme.typography.labelLarge)
         }
 
-        Button(
-            onClick = onIrASubirContenido,
+        if (rolUsuario.puedeCrearContenido) {
+            Button(
+                onClick = onIrASubirContenido,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(60.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.secondary
+                )
+            ) {
+                Icon(Icons.Default.Restaurant, contentDescription = "Nuevo Contenido")
+                Spacer(modifier = Modifier.width(12.dp))
+                Text(text = "Publicar Receta / Curso", style = MaterialTheme.typography.labelLarge)
+            }
+        }
+
+        if (rolUsuario.puedeVerDirectorioClientes) {
+            Button(
+                onClick = onIrADirectorio,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(60.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.secondary
+                )
+            ) {
+                Icon(Icons.Default.Groups, contentDescription = "Directorio")
+                Spacer(modifier = Modifier.width(12.dp))
+                Text(text = "Directorio de Clientes", style = MaterialTheme.typography.labelLarge)
+            }
+        }
+
+        OutlinedButton(
+            onClick = onIrAComunidad,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(60.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.secondary
-            )
+                .height(58.dp)
         ) {
-            Icon(Icons.Default.Restaurant, contentDescription = "Nuevo Contenido")
+            Icon(Icons.Default.Public, contentDescription = "Comunidad")
             Spacer(modifier = Modifier.width(12.dp))
-            Text(text = "Gestionar / Subir Receta", style = MaterialTheme.typography.labelLarge)
+            Text(text = "Comunidad Gastronómica (API)", style = MaterialTheme.typography.labelLarge)
         }
 
         OutlinedButton(
             onClick = onIrARegistro,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(60.dp)
+                .height(58.dp)
         ) {
-            Icon(Icons.Default.PersonAdd, contentDescription = "Registro Cliente")
+            Icon(Icons.Default.PersonAdd, contentDescription = "Mi Ficha")
             Spacer(modifier = Modifier.width(12.dp))
-            Text(text = "Registrar Perfil de Cliente", style = MaterialTheme.typography.labelLarge)
+            Text(text = "Mi Ficha Comercial y Preferencias", style = MaterialTheme.typography.labelLarge)
         }
     }
 }

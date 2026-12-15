@@ -13,8 +13,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -33,13 +35,18 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import cl.duoc.mastermartini.R
+import cl.duoc.mastermartini.model.RolUsuario
 import cl.duoc.mastermartini.ui.theme.MasterMartiniTheme
 
 @Composable
 fun HomeScreenExpandida(
+    rolUsuario: RolUsuario = RolUsuario.CLIENTE,
+    nombreUsuario: String = "",
     onIrACatalogo: () -> Unit = {},
     onIrARegistro: () -> Unit = {},
-    onIrASubirContenido: () -> Unit = {}
+    onIrASubirContenido: () -> Unit = {},
+    onIrADirectorio: () -> Unit = {},
+    onIrAComunidad: () -> Unit = {}
 ) {
     Row(
         modifier = Modifier
@@ -67,19 +74,26 @@ fun HomeScreenExpandida(
                 Image(
                     painter = painterResource(id = R.drawable.logo),
                     contentDescription = "Logo Master Martini",
-                    modifier = Modifier.size(180.dp),
+                    modifier = Modifier.size(160.dp),
                     contentScale = ContentScale.Fit
                 )
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(14.dp))
                 Text(
-                    text = "Master Martini Chile SPA",
+                    text = if (nombreUsuario.isNotBlank()) nombreUsuario else "Master Martini Chile SPA",
                     color = MaterialTheme.colorScheme.primary,
                     style = MaterialTheme.typography.headlineLarge,
                     textAlign = TextAlign.Center
                 )
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "Impulsando la innovación en panaderías, pastelerías, chocolaterías y heladerías con contenidos técnicos accesibles.",
+                    text = "Rol: ${rolUsuario.etiqueta}",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.secondary,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                Text(
+                    text = rolUsuario.descripcion,
                     style = MaterialTheme.typography.bodyLarge,
                     textAlign = TextAlign.Center
                 )
@@ -90,7 +104,7 @@ fun HomeScreenExpandida(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxHeight(),
-            verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically)
+            verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)
         ) {
             Text(
                 text = "Accesos Rápidos",
@@ -102,39 +116,68 @@ fun HomeScreenExpandida(
                 onClick = onIrACatalogo,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(64.dp),
+                    .height(62.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary
                 )
             ) {
-                Icon(Icons.Default.MenuBook, contentDescription = null, modifier = Modifier.size(28.dp))
+                Icon(Icons.Default.MenuBook, contentDescription = null, modifier = Modifier.size(26.dp))
                 Spacer(modifier = Modifier.width(12.dp))
                 Text("Explorar Recetas, Cursos y Videos", style = MaterialTheme.typography.labelLarge)
             }
 
-            Button(
-                onClick = onIrASubirContenido,
+            if (rolUsuario.puedeCrearContenido) {
+                Button(
+                    onClick = onIrASubirContenido,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(62.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.secondary
+                    )
+                ) {
+                    Icon(Icons.Default.Restaurant, contentDescription = null, modifier = Modifier.size(26.dp))
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text("Publicar o Editar Receta / Curso", style = MaterialTheme.typography.labelLarge)
+                }
+            }
+
+            if (rolUsuario.puedeVerDirectorioClientes) {
+                Button(
+                    onClick = onIrADirectorio,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(62.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.secondary
+                    )
+                ) {
+                    Icon(Icons.Default.Groups, contentDescription = null, modifier = Modifier.size(26.dp))
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text("Directorio de Clientes y Prospectos", style = MaterialTheme.typography.labelLarge)
+                }
+            }
+
+            OutlinedButton(
+                onClick = onIrAComunidad,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(64.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.secondary
-                )
+                    .height(58.dp)
             ) {
-                Icon(Icons.Default.Restaurant, contentDescription = null, modifier = Modifier.size(28.dp))
+                Icon(Icons.Default.Public, contentDescription = null, modifier = Modifier.size(24.dp))
                 Spacer(modifier = Modifier.width(12.dp))
-                Text("Publicar o Editar Receta / Curso", style = MaterialTheme.typography.labelLarge)
+                Text("Comunidad Gastronómica (API)", style = MaterialTheme.typography.labelLarge)
             }
 
             OutlinedButton(
                 onClick = onIrARegistro,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(64.dp)
+                    .height(58.dp)
             ) {
-                Icon(Icons.Default.PersonAdd, contentDescription = null, modifier = Modifier.size(28.dp))
+                Icon(Icons.Default.PersonAdd, contentDescription = null, modifier = Modifier.size(24.dp))
                 Spacer(modifier = Modifier.width(12.dp))
-                Text("Registrar Mi Empresa y Preferencias", style = MaterialTheme.typography.labelLarge)
+                Text("Mi Ficha Comercial y Preferencias", style = MaterialTheme.typography.labelLarge)
             }
         }
     }

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.PhotoLibrary
@@ -115,7 +116,8 @@ fun PerfilScreen(
         bottomBar = {
             MasterMartiniBottomBar(
                 currentRoute = Screen.Profile.route,
-                onNavigate = { screen -> viewModel.navigateTo(screen) }
+                onNavigate = { screen -> viewModel.navigateTo(screen) },
+                rolUsuario = estadoUsuario.rolEnum
             )
         }
     ) { innerPadding ->
@@ -211,6 +213,11 @@ fun PerfilScreen(
                             style = MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.primary
                         )
+                        Text(
+                            text = "Rol: ${estadoUsuario.rolEnum.etiqueta}",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.secondary
+                        )
                         Text("RUT Empresa: ${estadoUsuario.rutEmpresa}", style = MaterialTheme.typography.bodyLarge)
                         Text("Correo: ${estadoUsuario.correo}", style = MaterialTheme.typography.bodyLarge)
                         Text("Teléfono: ${estadoUsuario.telefono}", style = MaterialTheme.typography.bodyLarge)
@@ -267,6 +274,27 @@ fun PerfilScreen(
                 Icon(Icons.Default.Settings, contentDescription = null)
                 Spacer(modifier = Modifier.width(10.dp))
                 Text("Ir a Configuración y Accesibilidad")
+            }
+
+            Button(
+                onClick = {
+                    usuarioViewModel.cerrarSesion()
+                    viewModel.navigateTo(
+                        screen = Screen.Login,
+                        popUpToRoute = Screen.Home,
+                        inclusive = true
+                    )
+                },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.error
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(60.dp)
+            ) {
+                Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null)
+                Spacer(modifier = Modifier.width(10.dp))
+                Text("Cerrar Sesión / Cambiar Rol")
             }
         }
     }

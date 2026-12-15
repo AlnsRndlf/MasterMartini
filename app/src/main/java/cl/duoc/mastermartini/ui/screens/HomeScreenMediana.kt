@@ -14,8 +14,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material3.Button
@@ -34,20 +36,25 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import cl.duoc.mastermartini.R
+import cl.duoc.mastermartini.model.RolUsuario
 import cl.duoc.mastermartini.ui.theme.MasterMartiniTheme
 
 @Composable
 fun HomeScreenMediana(
+    rolUsuario: RolUsuario = RolUsuario.CLIENTE,
+    nombreUsuario: String = "",
     onIrACatalogo: () -> Unit = {},
     onIrARegistro: () -> Unit = {},
-    onIrASubirContenido: () -> Unit = {}
+    onIrASubirContenido: () -> Unit = {},
+    onIrADirectorio: () -> Unit = {},
+    onIrAComunidad: () -> Unit = {}
 ) {
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(24.dp)
+        verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -57,18 +64,19 @@ fun HomeScreenMediana(
             Image(
                 painter = painterResource(id = R.drawable.logo),
                 contentDescription = "Logo Master Martini",
-                modifier = Modifier.size(140.dp),
+                modifier = Modifier.size(130.dp),
                 contentScale = ContentScale.Fit
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Plataforma de Contenidos Técnicos",
+                    text = if (nombreUsuario.isNotBlank()) "Hola, $nombreUsuario"
+                    else "Plataforma de Contenidos Técnicos",
                     color = MaterialTheme.colorScheme.primary,
                     style = MaterialTheme.typography.headlineMedium
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = "Capacitación continua para panaderías, pastelerías, chocolaterías, casinos y restaurantes.",
+                    text = "Rol: ${rolUsuario.etiqueta} — ${rolUsuario.descripcion}",
                     style = MaterialTheme.typography.bodyLarge
                 )
             }
@@ -138,18 +146,61 @@ fun HomeScreenMediana(
                 Text("Ver Catálogo")
             }
 
-            Button(
-                onClick = onIrASubirContenido,
+            if (rolUsuario.puedeCrearContenido) {
+                Button(
+                    onClick = onIrASubirContenido,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(60.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.secondary
+                    )
+                ) {
+                    Icon(Icons.Default.Restaurant, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Subir Receta")
+                }
+            } else if (rolUsuario.puedeVerDirectorioClientes) {
+                Button(
+                    onClick = onIrADirectorio,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(60.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.secondary
+                    )
+                ) {
+                    Icon(Icons.Default.Groups, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Clientes")
+                }
+            } else {
+                Button(
+                    onClick = onIrAComunidad,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(60.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.secondary
+                    )
+                ) {
+                    Icon(Icons.Default.Public, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Comunidad")
+                }
+            }
+        }
+
+        if (rolUsuario.puedeCrearContenido && rolUsuario.puedeVerDirectorioClientes) {
+            OutlinedButton(
+                onClick = onIrADirectorio,
                 modifier = Modifier
-                    .weight(1f)
-                    .height(60.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.secondary
-                )
+                    .fillMaxWidth()
+                    .height(58.dp)
             ) {
-                Icon(Icons.Default.Restaurant, contentDescription = null)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("Subir Receta")
+                Icon(Icons.Default.Groups, contentDescription = null)
+                Spacer(modifier = Modifier.width(10.dp))
+                Text("Abrir Directorio Segmentado de Clientes y Prospectos")
             }
         }
 
@@ -157,11 +208,11 @@ fun HomeScreenMediana(
             onClick = onIrARegistro,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(60.dp)
+                .height(58.dp)
         ) {
             Icon(Icons.Default.PersonAdd, contentDescription = null)
             Spacer(modifier = Modifier.width(10.dp))
-            Text("Registrar o Actualizar Perfil de Cliente / Prospecto")
+            Text("Actualizar Ficha de Cliente / Preferencias")
         }
     }
 }

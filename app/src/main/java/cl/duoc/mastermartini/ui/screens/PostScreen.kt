@@ -46,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import cl.duoc.mastermartini.model.Post
+import cl.duoc.mastermartini.model.RolUsuario
 import cl.duoc.mastermartini.navigation.Screen
 import cl.duoc.mastermartini.ui.components.MasterMartiniBottomBar
 import cl.duoc.mastermartini.ui.components.MasterMartiniTopBar
@@ -56,7 +57,8 @@ import cl.duoc.mastermartini.viewmodel.PostViewModel
 fun PostScreen(
     viewModel: PostViewModel,
     onBackClick: () -> Unit = {},
-    onNavigate: (Screen) -> Unit = {}
+    onNavigate: (Screen) -> Unit = {},
+    rolUsuario: RolUsuario = RolUsuario.CLIENTE
 ) {
     val posts by viewModel.postList.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
@@ -77,7 +79,8 @@ fun PostScreen(
         bottomBar = {
             MasterMartiniBottomBar(
                 currentRoute = Screen.ComunidadApi.route,
-                onNavigate = onNavigate
+                onNavigate = onNavigate,
+                rolUsuario = rolUsuario
             )
         },
         floatingActionButton = {

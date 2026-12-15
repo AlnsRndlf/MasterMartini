@@ -38,6 +38,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,6 +49,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import cl.duoc.mastermartini.model.RolUsuario
 import cl.duoc.mastermartini.navigation.Screen
 import cl.duoc.mastermartini.ui.components.ImagenInteligente
 import cl.duoc.mastermartini.ui.components.MasterMartiniBottomBar
@@ -60,11 +62,19 @@ import cl.duoc.mastermartini.viewmodel.MainViewModel
 @Composable
 fun ContenidoFormularioScreen(
     mainViewModel: MainViewModel,
-    contenidoViewModel: ContenidoViewModel
+    contenidoViewModel: ContenidoViewModel,
+    contenidoIdEdicion: Int? = null,
+    rolUsuario: RolUsuario = RolUsuario.CHEF
 ) {
     val context = LocalContext.current
     val formState by contenidoViewModel.formState.collectAsState()
     val esEdicion = formState.idEdicion != null
+
+    LaunchedEffect(contenidoIdEdicion) {
+        if (contenidoIdEdicion != null && formState.idEdicion != contenidoIdEdicion) {
+            contenidoViewModel.cargarParaEditar(contenidoIdEdicion)
+        }
+    }
 
     var uriTemporalReceta by remember { mutableStateOf<Uri?>(null) }
 
@@ -119,7 +129,8 @@ fun ContenidoFormularioScreen(
         bottomBar = {
             MasterMartiniBottomBar(
                 currentRoute = Screen.FormularioContenido.route,
-                onNavigate = { destino -> mainViewModel.navigateTo(destino) }
+                onNavigate = { destino -> mainViewModel.navigateTo(destino) },
+                rolUsuario = rolUsuario
             )
         }
     ) { innerPadding ->

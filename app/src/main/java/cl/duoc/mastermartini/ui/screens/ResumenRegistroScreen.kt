@@ -57,7 +57,8 @@ fun ResumenRegistroScreen(
         bottomBar = {
             MasterMartiniBottomBar(
                 currentRoute = Screen.Profile.route,
-                onNavigate = { destino -> mainViewModel.navigateTo(destino) }
+                onNavigate = { destino -> mainViewModel.navigateTo(destino) },
+                rolUsuario = estado.rolEnum
             )
         }
     ) { innerPadding ->
@@ -99,6 +100,11 @@ fun ResumenRegistroScreen(
                         text = "Perfil: ${estado.tipoPerfil}",
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = "Rol asignado: ${estado.rolEnum.etiqueta}",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.secondary
                     )
                     HorizontalDivider()
                     Text(text = "Nombre: ${estado.nombre}", style = MaterialTheme.typography.bodyLarge)

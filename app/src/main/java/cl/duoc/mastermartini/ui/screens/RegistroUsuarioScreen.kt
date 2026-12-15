@@ -45,6 +45,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import cl.duoc.mastermartini.model.RolUsuario
 import cl.duoc.mastermartini.navigation.Screen
 import cl.duoc.mastermartini.ui.components.MasterMartiniBottomBar
 import cl.duoc.mastermartini.ui.components.MasterMartiniTopBar
@@ -60,6 +61,7 @@ fun RegistroScreen(
     usuarioViewModel: UsuarioViewModel
 ) {
     val estado by usuarioViewModel.estado.collectAsState()
+    val esEdicion = estado.idUsuario != null
 
     val rubrosNegocio = listOf(
         "Pastelería",
@@ -97,7 +99,8 @@ fun RegistroScreen(
         bottomBar = {
             MasterMartiniBottomBar(
                 currentRoute = Screen.Registro.route,
-                onNavigate = { destino -> mainViewModel.navigateTo(destino) }
+                onNavigate = { destino -> mainViewModel.navigateTo(destino) },
+                rolUsuario = estado.rolEnum
             )
         }
     ) { innerPadding ->
@@ -144,6 +147,38 @@ fun RegistroScreen(
                                         style = MaterialTheme.typography.bodyLarge
                                     )
                                 },
+                                leadingIcon = if (seleccionado) {
+                                    { Icon(Icons.Default.Check, contentDescription = null) }
+                                } else null
+                            )
+                        }
+                    }
+                }
+            }
+
+            // seleccion rol en la plataforma (4 roles)
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+            ) {
+                Column(modifier = Modifier.padding(14.dp)) {
+                    Text(
+                        text = "Rol en la Plataforma (4 Roles)",
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        RolUsuario.entries.forEach { rol ->
+                            val seleccionado = estado.rolEnum == rol
+                            FilterChip(
+                                selected = seleccionado,
+                                onClick = { usuarioViewModel.onRolChange(rol.name) },
+                                label = { Text(rol.etiqueta, style = MaterialTheme.typography.bodyMedium) },
                                 leadingIcon = if (seleccionado) {
                                     { Icon(Icons.Default.Check, contentDescription = null) }
                                 } else null
@@ -287,7 +322,12 @@ fun RegistroScreen(
             OutlinedTextField(
                 value = estado.clave,
                 onValueChange = usuarioViewModel::onClaveChange,
-                label = { Text(text = "Contraseña (mínimo 6 caracteres)") },
+                label = {
+                    Text(
+                        text = if (esEdicion) "Nueva contraseña (opcional, mínimo 6 caracteres)"
+                        else "Contraseña (mínimo 6 caracteres)"
+                    )
+                },
                 leadingIcon = { Icon(Icons.Default.Lock, contentDescription = "Contraseña") },
                 trailingIcon = {
                     if (estado.errores.clave != null) {
@@ -438,7 +478,7 @@ fun RegistroScreen(
                 )
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
-                    text = "Registrar y Ver Resumen",
+                    text = if (esEdicion) "Guardar Cambios y Ver Resumen" else "Registrar y Ver Resumen",
                     style = MaterialTheme.typography.labelLarge
                 )
             }

@@ -52,6 +52,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import cl.duoc.mastermartini.model.RolUsuario
 import cl.duoc.mastermartini.navigation.Screen
 import cl.duoc.mastermartini.ui.components.MasterMartiniBottomBar
 import cl.duoc.mastermartini.ui.components.MasterMartiniTopBar
@@ -62,7 +63,8 @@ import cl.duoc.mastermartini.viewmodel.MainViewModel
 @Composable
 fun SettingsScreen(
     viewModel: MainViewModel = viewModel(),
-    estadoViewModel: EstadoViewModel
+    estadoViewModel: EstadoViewModel,
+    rolUsuario: RolUsuario = RolUsuario.CLIENTE
 ) {
     val estado = estadoViewModel.activo.collectAsState()
     val mostrarMensaje = estadoViewModel.mostrarMensaje.collectAsState()
@@ -82,7 +84,8 @@ fun SettingsScreen(
         bottomBar = {
             MasterMartiniBottomBar(
                 currentRoute = Screen.Settings.route,
-                onNavigate = { screen -> viewModel.navigateTo(screen) }
+                onNavigate = { screen -> viewModel.navigateTo(screen) },
+                rolUsuario = rolUsuario
             )
         }
     ) { innerPadding ->

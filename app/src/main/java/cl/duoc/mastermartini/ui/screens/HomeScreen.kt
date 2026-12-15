@@ -1,15 +1,19 @@
 package cl.duoc.mastermartini.ui.screens
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.AddCircle
+import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.HorizontalDivider
@@ -23,6 +27,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -33,28 +39,45 @@ import cl.duoc.mastermartini.ui.components.MasterMartiniBottomBar
 import cl.duoc.mastermartini.ui.components.MasterMartiniTopBar
 import cl.duoc.mastermartini.ui.theme.MasterMartiniTheme
 import cl.duoc.mastermartini.ui.utils.obtenerWindowSizeClass
+import cl.duoc.mastermartini.viewmodel.ContenidoViewModel
 import cl.duoc.mastermartini.viewmodel.MainViewModel
+import cl.duoc.mastermartini.viewmodel.UsuarioViewModel
 import kotlinx.coroutines.launch
-import androidx.compose.material.icons.filled.Public
 
 @Composable
 fun HomeScreen(
-    viewModel: MainViewModel = viewModel()
+    viewModel: MainViewModel = viewModel(),
+    usuarioViewModel: UsuarioViewModel = viewModel(),
+    contenidoViewModel: ContenidoViewModel? = null
 ) {
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val windowSizeClass = obtenerWindowSizeClass()
+    val estadoUsuario by usuarioViewModel.estado.collectAsState()
+    val rolActivo = estadoUsuario.rolEnum
 
     ModalNavigationDrawer(
         drawerState = drawerState,
         drawerContent = {
             ModalDrawerSheet {
-                Text(
-                    text = "Menú Master Martini",
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(16.dp)
-                )
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text(
+                        text = "Menú Master Martini",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = "Rol activo: ${rolActivo.etiqueta}",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.secondary
+                    )
+                    if (estadoUsuario.nombre.isNotBlank()) {
+                        Text(
+                            text = estadoUsuario.nombre,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                }
                 HorizontalDivider()
                 Spacer(modifier = Modifier.height(8.dp))
 
@@ -85,18 +108,36 @@ fun HomeScreen(
                     },
                     modifier = Modifier.padding(horizontal = 12.dp)
                 )
+
+                if (rolActivo.puedeCrearContenido) {
+                    NavigationDrawerItem(
+                        label = { Text("Subir Receta / Contenido") },
+                        selected = false,
+                        icon = { Icon(Icons.Default.AddCircle, contentDescription = null) },
+                        onClick = {
+                            scope.launch { drawerState.close() }
+                            contenidoViewModel?.prepararNuevoFormulario()
+                            viewModel.navigateTo(Screen.FormularioContenido)
+                        },
+                        modifier = Modifier.padding(horizontal = 12.dp)
+                    )
+                }
+
+                if (rolActivo.puedeVerDirectorioClientes) {
+                    NavigationDrawerItem(
+                        label = { Text("Directorio de Clientes y Prospectos") },
+                        selected = false,
+                        icon = { Icon(Icons.Default.Groups, contentDescription = null) },
+                        onClick = {
+                            scope.launch { drawerState.close() }
+                            viewModel.navigateTo(Screen.DirectorioClientes)
+                        },
+                        modifier = Modifier.padding(horizontal = 12.dp)
+                    )
+                }
+
                 NavigationDrawerItem(
-                    label = { Text("Subir Receta / Contenido") },
-                    selected = false,
-                    icon = { Icon(Icons.Default.AddCircle, contentDescription = null) },
-                    onClick = {
-                        scope.launch { drawerState.close() }
-                        viewModel.navigateTo(Screen.FormularioContenido)
-                    },
-                    modifier = Modifier.padding(horizontal = 12.dp)
-                )
-                NavigationDrawerItem(
-                    label = { Text("Registro de Cliente / Prospecto") },
+                    label = { Text("Editar / Registrar Ficha Comercial") },
                     selected = false,
                     icon = { Icon(Icons.Default.PersonAdd, contentDescription = null) },
                     onClick = {
@@ -116,12 +157,30 @@ fun HomeScreen(
                     modifier = Modifier.padding(horizontal = 12.dp)
                 )
                 NavigationDrawerItem(
-                    label = { Text("Ir a Configuración y Accesibilidad") },
+                    label = { Text("Configuración y Accesibilidad") },
                     selected = false,
                     icon = { Icon(Icons.Default.Settings, contentDescription = null) },
                     onClick = {
                         scope.launch { drawerState.close() }
                         viewModel.navigateTo(Screen.Settings)
+                    },
+                    modifier = Modifier.padding(horizontal = 12.dp)
+                )
+
+                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+
+                NavigationDrawerItem(
+                    label = { Text("Cerrar Sesión / Cambiar Rol") },
+                    selected = false,
+                    icon = { Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null) },
+                    onClick = {
+                        scope.launch { drawerState.close() }
+                        usuarioViewModel.cerrarSesion()
+                        viewModel.navigateTo(
+                            screen = Screen.Login,
+                            popUpToRoute = Screen.Home,
+                            inclusive = true
+                        )
                     },
                     modifier = Modifier.padding(horizontal = 12.dp)
                 )
@@ -138,35 +197,62 @@ fun HomeScreen(
             bottomBar = {
                 MasterMartiniBottomBar(
                     currentRoute = Screen.Home.route,
-                    onNavigate = { destino -> viewModel.navigateTo(destino) }
+                    onNavigate = { destino ->
+                        if (destino == Screen.FormularioContenido) {
+                            contenidoViewModel?.prepararNuevoFormulario()
+                        }
+                        viewModel.navigateTo(destino)
+                    },
+                    rolUsuario = rolActivo
                 )
             }
         ) { innerPadding ->
             Box(modifier = Modifier.padding(innerPadding)) {
                 val irACatalogo = { viewModel.navigateTo(Screen.Catalogo) }
                 val irARegistro = { viewModel.navigateTo(Screen.Registro) }
-                val irASubir = { viewModel.navigateTo(Screen.FormularioContenido) }
+                val irASubir = {
+                    contenidoViewModel?.prepararNuevoFormulario()
+                    viewModel.navigateTo(Screen.FormularioContenido)
+                }
+                val irADirectorio = { viewModel.navigateTo(Screen.DirectorioClientes) }
+                val irAComunidad = { viewModel.navigateTo(Screen.ComunidadApi) }
 
                 when (windowSizeClass.widthSizeClass) {
                     WindowWidthSizeClass.Compact -> HomeScreenCompacta(
+                        rolUsuario = rolActivo,
+                        nombreUsuario = estadoUsuario.nombre,
                         onIrACatalogo = irACatalogo,
                         onIrARegistro = irARegistro,
-                        onIrASubirContenido = irASubir
+                        onIrASubirContenido = irASubir,
+                        onIrADirectorio = irADirectorio,
+                        onIrAComunidad = irAComunidad
                     )
                     WindowWidthSizeClass.Medium -> HomeScreenMediana(
+                        rolUsuario = rolActivo,
+                        nombreUsuario = estadoUsuario.nombre,
                         onIrACatalogo = irACatalogo,
                         onIrARegistro = irARegistro,
-                        onIrASubirContenido = irASubir
+                        onIrASubirContenido = irASubir,
+                        onIrADirectorio = irADirectorio,
+                        onIrAComunidad = irAComunidad
                     )
                     WindowWidthSizeClass.Expanded -> HomeScreenExpandida(
+                        rolUsuario = rolActivo,
+                        nombreUsuario = estadoUsuario.nombre,
                         onIrACatalogo = irACatalogo,
                         onIrARegistro = irARegistro,
-                        onIrASubirContenido = irASubir
+                        onIrASubirContenido = irASubir,
+                        onIrADirectorio = irADirectorio,
+                        onIrAComunidad = irAComunidad
                     )
                     else -> HomeScreenCompacta(
+                        rolUsuario = rolActivo,
+                        nombreUsuario = estadoUsuario.nombre,
                         onIrACatalogo = irACatalogo,
                         onIrARegistro = irARegistro,
-                        onIrASubirContenido = irASubir
+                        onIrASubirContenido = irASubir,
+                        onIrADirectorio = irADirectorio,
+                        onIrAComunidad = irAComunidad
                     )
                 }
             }
