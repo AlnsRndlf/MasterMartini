@@ -1,8 +1,9 @@
 package cl.duoc.mastermartini.model
 
-// estado reactivo del formulario
 data class UsuarioUiState(
-    val tipoPerfil: String = "Cliente", // cliente o prospecto
+    val idUsuario: Int? = null,
+    val tipoPerfil: String = "Cliente",
+    val rol: String = RolUsuario.CLIENTE.name,
     val nombre: String = "",
     val correo: String = "",
     val clave: String = "",
@@ -14,6 +15,10 @@ data class UsuarioUiState(
     val preferenciasContenido: List<String> = emptyList(),
     val aceptaTerminos: Boolean = false,
     val registroCompletado: Boolean = false,
+    val sesionActiva: Boolean = false,
     val mensajeBackend: String? = null,
     val errores: UsuarioErrores = UsuarioErrores()
-)
+) {
+    val rolEnum: RolUsuario
+        get() = RolUsuario.desdeCodigo(rol)
+}

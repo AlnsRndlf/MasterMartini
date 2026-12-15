@@ -67,7 +67,7 @@ class ContenidoViewModel(
             _estadoBackend.value = if (conectado) {
                 "Sincronizado con Spring Boot + MySQL"
             } else {
-                "Modo local (Room): servidor Spring Boot no disponible"
+                repository.ultimoErrorRed ?: "Modo local (Room): servidor Spring Boot no disponible"
             }
         }
     }
@@ -179,7 +179,7 @@ class ContenidoViewModel(
                 _estadoBackend.value = if (sincronizado) {
                     "Guardado en Spring Boot + MySQL"
                 } else {
-                    "Guardado localmente (sin conexión al servidor)"
+                    repository.ultimoErrorRed ?: "Guardado localmente (sin conexión al servidor)"
                 }
                 prepararNuevoFormulario()
             }
@@ -194,7 +194,7 @@ class ContenidoViewModel(
             _estadoBackend.value = if (sincronizado) {
                 "Eliminado en Spring Boot + MySQL"
             } else {
-                "Eliminado localmente (sin conexión al servidor)"
+                repository.ultimoErrorRed ?: "Eliminado localmente (sin conexión al servidor)"
             }
         }
     }

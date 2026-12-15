@@ -11,5 +11,7 @@ data class UsuarioBackendDto(
     val tipoNegocio: String,
     val tamanoNegocio: String,
     val preferenciasContenido: String,
-    val aceptaTerminos: Boolean
+    val aceptaTerminos: Boolean,
+    val rol: String = RolUsuario.CLIENTE.name,
+    val clave: String? = null
 )

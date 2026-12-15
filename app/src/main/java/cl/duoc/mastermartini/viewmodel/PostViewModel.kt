@@ -8,6 +8,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import retrofit2.HttpException
+import java.io.IOException
+import java.net.SocketTimeoutException
 
 open class PostViewModel(
     private val repository: PostRepository = PostRepository(),
@@ -37,8 +40,13 @@ open class PostViewModel(
             _isLoading.value = true
             _errorMessage.value = null
             try {
-                // Limitamos visualmente a los primeros 20 posts para una lectura ágil
                 _postList.value = repository.getPosts().take(20)
+            } catch (e: SocketTimeoutException) {
+                _errorMessage.value = "Tiempo de espera agotado al consultar la API externa."
+            } catch (e: HttpException) {
+                _errorMessage.value = "Error HTTP ${e.code()} al consultar publicaciones externas."
+            } catch (e: IOException) {
+                _errorMessage.value = "Sin conexión a internet para consultar la API externa."
             } catch (e: Exception) {
                 _errorMessage.value = "Error al conectar con la API externa: ${e.localizedMessage ?: "Sin conexión"}"
             } finally {
@@ -65,6 +73,12 @@ open class PostViewModel(
                 }
                 _postList.value = listOf(creado.copy(id = idLocal)) + _postList.value
                 _feedbackMessage.value = "Publicación enviada vía POST (ID #$idLocal)"
+            } catch (e: SocketTimeoutException) {
+                _errorMessage.value = "Timeout al enviar la publicación (POST)."
+            } catch (e: HttpException) {
+                _errorMessage.value = "Error HTTP ${e.code()} al crear publicación (POST)."
+            } catch (e: IOException) {
+                _errorMessage.value = "Sin conexión a internet para enviar la publicación (POST)."
             } catch (e: Exception) {
                 _errorMessage.value = "Error al crear publicación (POST): ${e.localizedMessage}"
             } finally {
@@ -83,11 +97,16 @@ open class PostViewModel(
             _errorMessage.value = null
             try {
                 val actualizado = post.copy(title = nuevoTitulo.trim(), body = nuevoCuerpo.trim())
-                // JSONPlaceholder acepta PUT en IDs 1..100; si es creado localmente (>100), enviamos PUT sobre ID 1 como prueba HTTP
                 val idEndpoint = if (post.id in 1..100) post.id else 1
                 repository.updatePost(idEndpoint, actualizado)
                 _postList.value = _postList.value.map { if (it.id == post.id) actualizado else it }
                 _feedbackMessage.value = "Publicación #${post.id} actualizada vía PUT"
+            } catch (e: SocketTimeoutException) {
+                _errorMessage.value = "Timeout al actualizar publicación (PUT)."
+            } catch (e: HttpException) {
+                _errorMessage.value = "Error HTTP ${e.code()} al actualizar publicación (PUT)."
+            } catch (e: IOException) {
+                _errorMessage.value = "Sin conexión a internet al actualizar (PUT)."
             } catch (e: Exception) {
                 _errorMessage.value = "Error al actualizar publicación (PUT): ${e.localizedMessage}"
             } finally {
@@ -108,6 +127,12 @@ open class PostViewModel(
                 } else {
                     _errorMessage.value = "No se pudo eliminar la publicación #$postId"
                 }
+            } catch (e: SocketTimeoutException) {
+                _errorMessage.value = "Timeout al eliminar publicación (DELETE)."
+            } catch (e: HttpException) {
+                _errorMessage.value = "Error HTTP ${e.code()} al eliminar publicación (DELETE)."
+            } catch (e: IOException) {
+                _errorMessage.value = "Sin conexión a internet al eliminar (DELETE)."
             } catch (e: Exception) {
                 _errorMessage.value = "Error al eliminar publicación (DELETE): ${e.localizedMessage}"
             } finally {
