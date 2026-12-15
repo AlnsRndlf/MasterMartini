@@ -3,10 +3,12 @@ package cl.duoc.mastermartini.ui.components
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AddCircle
+import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -20,6 +22,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
+import cl.duoc.mastermartini.model.RolUsuario
 import cl.duoc.mastermartini.navigation.Screen
 
 data class BottomNavItem(
@@ -28,16 +31,25 @@ data class BottomNavItem(
     val icon: ImageVector
 )
 
-// barra inferior con icono + texto y estado seleccionado autoexplicativo
 @Composable
 fun MasterMartiniBottomBar(
     currentRoute: String?,
-    onNavigate: (Screen) -> Unit
+    onNavigate: (Screen) -> Unit,
+    rolUsuario: RolUsuario = RolUsuario.CLIENTE
 ) {
+    val itemCentral = when {
+        rolUsuario.puedeCrearContenido ->
+            BottomNavItem(Screen.FormularioContenido, "Subir", Icons.Default.AddCircle)
+        rolUsuario.puedeVerDirectorioClientes ->
+            BottomNavItem(Screen.DirectorioClientes, "Clientes", Icons.Default.Groups)
+        else ->
+            BottomNavItem(Screen.ComunidadApi, "Comunidad", Icons.Default.Public)
+    }
+
     val items = listOf(
         BottomNavItem(Screen.Home, "Inicio", Icons.Default.Home),
         BottomNavItem(Screen.Catalogo, "Catálogo", Icons.Default.MenuBook),
-        BottomNavItem(Screen.FormularioContenido, "Subir", Icons.Default.AddCircle),
+        itemCentral,
         BottomNavItem(Screen.Profile, "Perfil", Icons.Default.Person),
         BottomNavItem(Screen.Settings, "Ajustes", Icons.Default.Settings)
     )
@@ -72,7 +84,6 @@ fun MasterMartiniBottomBar(
     }
 }
 
-// TopAppBar coherente: muestra boton Menú en Inicio o Flecha Izquierda para retroceder
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MasterMartiniTopBar(

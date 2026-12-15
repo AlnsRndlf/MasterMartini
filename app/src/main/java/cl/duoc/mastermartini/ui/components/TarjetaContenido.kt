@@ -41,7 +41,9 @@ fun TarjetaContenido(
     contenido: Contenido,
     onVerDetalle: () -> Unit,
     onEditar: () -> Unit,
-    onEliminar: () -> Unit
+    onEliminar: () -> Unit,
+    puedeEditar: Boolean = true,
+    puedeEliminar: Boolean = true
 ) {
     val iconoTipo = when (contenido.tipo) {
         "Curso" -> Icons.Default.School
@@ -60,7 +62,6 @@ fun TarjetaContenido(
             modifier = Modifier.padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            // Renderiza la foto adjunta si el contenido tiene imagenUri registrada
             if (!contenido.imagenUri.isNullOrBlank()) {
                 AsyncImage(
                     model = contenido.imagenUri,
@@ -139,34 +140,40 @@ fun TarjetaContenido(
                 )
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                OutlinedButton(
-                    onClick = onEditar,
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(48.dp)
+            if (puedeEditar || puedeEliminar) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Icon(Icons.Default.Edit, contentDescription = "Editar")
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("Editar")
-                }
+                    if (puedeEditar) {
+                        OutlinedButton(
+                            onClick = onEditar,
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                        ) {
+                            Icon(Icons.Default.Edit, contentDescription = "Editar")
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Editar")
+                        }
+                    }
 
-                OutlinedButton(
-                    onClick = onEliminar,
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(48.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Delete,
-                        contentDescription = "Eliminar",
-                        tint = MaterialTheme.colorScheme.error
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("Eliminar", color = MaterialTheme.colorScheme.error)
+                    if (puedeEliminar) {
+                        OutlinedButton(
+                            onClick = onEliminar,
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Delete,
+                                contentDescription = "Eliminar",
+                                tint = MaterialTheme.colorScheme.error
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Eliminar", color = MaterialTheme.colorScheme.error)
+                        }
+                    }
                 }
             }
         }

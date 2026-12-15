@@ -22,21 +22,6 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    buildTypes {
-        release {
-            optimization {
-                enable = false
-            }
-        }
-    }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-    }
-    buildFeatures {
-        compose = true
-    }
-
     signingConfigs {
         create("release") {
             storeFile = file("keystore/mastermartini_release.jks")
@@ -54,6 +39,15 @@ android {
             }
         }
     }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
+
+    buildFeatures {
+        compose = true
+    }
 }
 
 ksp {
@@ -61,7 +55,7 @@ ksp {
 }
 
 dependencies {
-    // --- Catálogo de versiones base (libs.versions.toml) ---
+    // --- Base Jetpack Compose y Material 3 ---
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
@@ -71,52 +65,38 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
 
-    // --- Adaptabilidad de Diseño (Guía 9: Window Size Classes) ---
+    // --- Adaptabilidad de Diseño (Window Size Classes) ---
     implementation("androidx.compose.material3:material3-window-size-class")
 
-    // --- Room (Persistencia Local SQLite - Soporte Kotlin 2.2) ---
+    // --- Persistencia Local: Room SQLite + DataStore Preferences ---
     implementation("androidx.room:room-runtime:2.7.0")
     implementation("androidx.room:room-ktx:2.7.0")
     ksp("androidx.room:room-compiler:2.7.0")
-
-    // --- DataStore Preferences (Guía 12: Persistencia de estados) ---
     implementation("androidx.datastore:datastore-preferences:1.1.1")
 
-    // --- Navegación (Guías 10 y 11: Jetpack Compose Navigation) ---
+    // --- Navegación, Íconos Extendidos y Coil ---
     implementation("androidx.navigation:navigation-compose:2.8.0")
-
-    // --- Iconos Extendidos y Carga de Imágenes URI (Guía 13) ---
     implementation("androidx.compose.material:material-icons-extended:1.6.8")
     implementation("io.coil-kt:coil-compose:2.7.0")
 
-    // --- Ciclo de vida, ViewModel y Corrutinas (StateFlow / SharedFlow) ---
+    // --- Ciclo de Vida, ViewModel y Corrutinas ---
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.4")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.4")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.0")
 
-    // --- Pruebas Unitarias e Instrumentadas ---
-    testImplementation(libs.junit)
-    testImplementation("io.mockk:mockk:1.13.5")
-    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.0")
-    androidTestImplementation(platform(libs.androidx.compose.bom))
-    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
-    androidTestImplementation(libs.androidx.espresso.core)
-    androidTestImplementation(libs.androidx.junit)
-    debugImplementation(libs.androidx.compose.ui.test.manifest)
-    debugImplementation(libs.androidx.compose.ui.tooling)
-
-    // --- Retrofit y Gson Converter (Guía 14: Consumo de API REST) ---
+    // --- Consumo de API REST (Retrofit + Gson) ---
     implementation("com.squareup.retrofit2:retrofit:2.11.0")
     implementation("com.squareup.retrofit2:converter-gson:2.11.0")
 
-    // --- Pruebas Unitarias (Guía 15: Kotest + JUnit 5 + MockK + Coroutines Test) ---
+    // --- Pruebas Unitarias (Kotest + JUnit 5 + MockK + Coroutines Test) ---
+    testImplementation(libs.junit)
     testImplementation("io.kotest:kotest-runner-junit5:5.8.0")
     testImplementation("io.kotest:kotest-assertions-core:5.8.0")
     testImplementation("org.junit.jupiter:junit-jupiter:5.10.0")
     testImplementation("io.mockk:mockk:1.13.10")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.0")
 
-    // --- Pruebas Instrumentadas y de UI (Compose UI Test gestionado por BOM) ---
+    // --- Pruebas Instrumentadas y de UI (Compose UI Test) ---
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
