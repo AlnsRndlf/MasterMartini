@@ -72,7 +72,6 @@ fun PerfilScreen(
     val galeriaLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uriSeleccionada: Uri? ->
-        // Si el usuario cancela, uriSeleccionada es null y no crashea
         if (uriSeleccionada != null) {
             usuarioViewModel.actualizarImagenGaleria(uriSeleccionada)
         }
@@ -82,7 +81,6 @@ fun PerfilScreen(
     val camaraLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.TakePicture()
     ) { fotoCapturadaExitosamente: Boolean ->
-        // Si acepta la foto, actualizamos el StateFlow en el ViewModel; si cancela, no falla
         if (fotoCapturadaExitosamente && uriTemporalCamara != null) {
             usuarioViewModel.actualizarImagenCamara(uriTemporalCamara)
         }
@@ -247,8 +245,11 @@ fun PerfilScreen(
                 Icon(Icons.Default.EditNote, contentDescription = null)
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
-                    if (estadoUsuario.registroCompletado) "Editar Datos de Mi Negocio"
-                    else "Completar Formulario de Registro"
+                    if (estadoUsuario.registroCompletado) {
+                        "Editar Datos Comerciales"
+                    } else {
+                        "Completar Registro Comercial"
+                    }
                 )
             }
 

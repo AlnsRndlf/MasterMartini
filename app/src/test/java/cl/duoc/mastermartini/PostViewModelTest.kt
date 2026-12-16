@@ -10,6 +10,7 @@ import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.mockk.coEvery
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -18,6 +19,9 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import retrofit2.HttpException
+import java.io.IOException
+import java.net.SocketTimeoutException
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PostViewModelTest : StringSpec({
@@ -51,16 +55,28 @@ class PostViewModelTest : StringSpec({
         }
     }
 
-    "fetchPosts() debe informar error cuando la API falla" {
+    "fetchPosts() debe diferenciar SocketTimeoutException, HttpException e IOException" {
         val mockRepo = mockk<PostRepository>()
-        coEvery { mockRepo.getPosts() } throws RuntimeException("Timeout")
 
         runTest(testDispatcher) {
             val viewModel = PostViewModel(repository = mockRepo, autoFetch = false)
+
+            coEvery { mockRepo.getPosts() } throws SocketTimeoutException("Timeout")
             viewModel.fetchPosts()
             advanceUntilIdle()
+            viewModel.errorMessage.value!! shouldContain "Tiempo de espera agotado"
 
-            viewModel.errorMessage.value!! shouldContain "Timeout"
+            val http503 = mockk<HttpException>()
+            every { http503.code() } returns 503
+            coEvery { mockRepo.getPosts() } throws http503
+            viewModel.fetchPosts()
+            advanceUntilIdle()
+            viewModel.errorMessage.value!! shouldContain "HTTP 503"
+
+            coEvery { mockRepo.getPosts() } throws IOException("Sin red")
+            viewModel.fetchPosts()
+            advanceUntilIdle()
+            viewModel.errorMessage.value!! shouldContain "Sin conexión a internet"
             viewModel.isLoading.value shouldBe false
         }
     }
@@ -79,23 +95,19 @@ class PostViewModelTest : StringSpec({
             val viewModel = PostViewModel(repository = mockRepo, autoFetch = true)
             advanceUntilIdle()
 
-            // Validación de campos vacíos
             viewModel.crearPost("", "")
             viewModel.errorMessage.value!! shouldContain "Debe ingresar título"
 
-            // POST
             viewModel.crearPost("Nuevo", "Detalle")
             advanceUntilIdle()
             viewModel.postList.value shouldHaveSize 2
             viewModel.feedbackMessage.value!! shouldContain "POST"
 
-            // PUT
             viewModel.actualizarPost(postInicial, "Editado", "Cuerpo editado")
             advanceUntilIdle()
             viewModel.postList.value.first { it.id == 1 }.title shouldBe "Editado"
             viewModel.feedbackMessage.value!! shouldContain "PUT"
 
-            // DELETE
             viewModel.eliminarPost(1)
             advanceUntilIdle()
             viewModel.postList.value shouldHaveSize 1

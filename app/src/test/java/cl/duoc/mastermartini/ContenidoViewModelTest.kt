@@ -74,7 +74,6 @@ class ContenidoViewModelTest : StringSpec({
         runTest(testDispatcher) {
             val vm = ContenidoViewModel(mockRepo, sincronizarAlInicio = false)
 
-            // Caso 1: Inserción nueva
             vm.onTituloChange("Tarta de Chocolate")
             vm.onTipoChange("Receta")
             vm.onCategoriaChange("Chocolatería")
@@ -88,7 +87,6 @@ class ContenidoViewModelTest : StringSpec({
             coVerify(exactly = 1) { mockRepo.insertar(any()) }
             vm.estadoBackend.value!! shouldContain "Guardado en Spring Boot"
 
-            // Caso 2: Edición existente
             vm.cargarParaEditar(5)
             advanceUntilIdle()
             vm.formState.value.idEdicion shouldBe 5
@@ -126,7 +124,7 @@ class ContenidoViewModelTest : StringSpec({
         }
     }
 
-    "eliminarContenido() y sincronizarConBackend() deben actualizar estadoBackend" {
+    "eliminarContenido() y sincronizarConBackend() deben reflejar éxito y fallback offline" {
         val item = Contenido(1, "Bombones", "Receta", "Chocolatería", "Ariba", "30m", "Pasos largos")
         val mockRepo = mockk<ContenidoRepository>()
         every { mockRepo.contenidos } returns MutableStateFlow(listOf(item))
@@ -142,6 +140,12 @@ class ContenidoViewModelTest : StringSpec({
             advanceUntilIdle()
             coVerify(exactly = 1) { mockRepo.eliminar(item) }
             vm.estadoBackend.value!! shouldContain "Eliminado"
+
+            coEvery { mockRepo.sincronizarConServidor() } returns false
+            every { mockRepo.ultimoErrorRed } returns "Modo local (Room): sin conexión con el microservicio"
+            vm.sincronizarConBackend()
+            advanceUntilIdle()
+            vm.estadoBackend.value!! shouldContain "sin conexión"
         }
     }
 })

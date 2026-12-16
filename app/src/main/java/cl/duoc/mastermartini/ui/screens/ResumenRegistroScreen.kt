@@ -97,9 +97,9 @@ fun ResumenRegistroScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
-                        text = "Perfil: ${estado.tipoPerfil}",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.primary
+                        text = "Rol asignado: ${estado.rolEnum.etiqueta}",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.secondary
                     )
                     Text(
                         text = "Rol asignado: ${estado.rolEnum.etiqueta}",

@@ -264,7 +264,6 @@ fun ContenidoDetalleScreen(
                         }
                     }
                 }
-            }
 
             OutlinedButton(
                 onClick = { mainViewModel.navigateBack() },
@@ -278,4 +277,5 @@ fun ContenidoDetalleScreen(
             }
         }
     }
+}
 }

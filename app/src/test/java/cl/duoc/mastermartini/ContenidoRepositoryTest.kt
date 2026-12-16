@@ -8,7 +8,9 @@ import cl.duoc.mastermartini.model.Contenido
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.booleans.shouldBeFalse
 import io.kotest.matchers.booleans.shouldBeTrue
+import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import io.mockk.Runs
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -18,7 +20,10 @@ import io.mockk.mockk
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
+import retrofit2.HttpException
 import retrofit2.Response
+import java.io.IOException
+import java.net.SocketTimeoutException
 
 class ContenidoRepositoryTest : StringSpec({
 
@@ -66,24 +71,38 @@ class ContenidoRepositoryTest : StringSpec({
 
         runTest {
             repo.sincronizarConServidor().shouldBeTrue()
+            repo.ultimoErrorRed.shouldBeNull()
             coVerify(exactly = 1) { mockDao.eliminarTodos() }
             coVerify(exactly = 1) { mockDao.insertarVarios(any()) }
         }
     }
 
-    "sincronizarConServidor() debe hacer fallback a precarga local si el backend falla" {
+    "sincronizarConServidor() debe diferenciar SocketTimeoutException, HttpException e IOException" {
         val mockDao = mockk<ContenidoDao>()
         val mockApi = mockk<MasterMartiniApiService>()
         every { mockDao.obtenerTodos() } returns flowOf(emptyList())
-        coEvery { mockApi.obtenerContenidos() } throws RuntimeException("Sin conexión")
         coEvery { mockDao.contarRegistros() } returns 0
         coEvery { mockDao.insertarVarios(any()) } just Runs
 
         val repo = ContenidoRepository(mockDao, mockApi)
 
         runTest {
+            // 1. Timeout
+            coEvery { mockApi.obtenerContenidos() } throws SocketTimeoutException("Timeout")
             repo.sincronizarConServidor().shouldBeFalse()
-            coVerify(exactly = 1) { mockDao.insertarVarios(any()) }
+            repo.ultimoErrorRed!! shouldContain "tiempo de espera"
+
+            // 2. HTTP 500
+            val http500 = mockk<HttpException>()
+            every { http500.code() } returns 500
+            coEvery { mockApi.obtenerContenidos() } throws http500
+            repo.sincronizarConServidor().shouldBeFalse()
+            repo.ultimoErrorRed!! shouldContain "HTTP 500"
+
+            // 3. Sin conexión (IOException)
+            coEvery { mockApi.obtenerContenidos() } throws IOException("Sin red")
+            repo.sincronizarConServidor().shouldBeFalse()
+            repo.ultimoErrorRed!! shouldContain "sin conexión"
         }
     }
 
@@ -113,8 +132,8 @@ class ContenidoRepositoryTest : StringSpec({
         val mockDao = mockk<ContenidoDao>()
         val mockApi = mockk<MasterMartiniApiService>()
         every { mockDao.obtenerTodos() } returns flowOf(emptyList())
-        coEvery { mockApi.crearContenido(any()) } throws RuntimeException("Offline")
-        coEvery { mockApi.actualizarContenido(any(), any()) } throws RuntimeException("Offline")
+        coEvery { mockApi.crearContenido(any()) } throws IOException("Offline")
+        coEvery { mockApi.actualizarContenido(any(), any()) } throws SocketTimeoutException("Timeout")
         coEvery { mockApi.eliminarContenido(any()) } throws RuntimeException("Offline")
         coEvery { mockDao.insertar(any()) } just Runs
         coEvery { mockDao.actualizar(any()) } just Runs
@@ -124,7 +143,11 @@ class ContenidoRepositoryTest : StringSpec({
 
         runTest {
             repo.insertar(ejemplo).shouldBeFalse()
+            repo.ultimoErrorRed!! shouldContain "sin conexión"
+
             repo.actualizar(ejemplo).shouldBeFalse()
+            repo.ultimoErrorRed!! shouldContain "tiempo de espera"
+
             repo.eliminar(ejemplo).shouldBeFalse()
             coVerify(exactly = 1) { mockDao.insertar(any()) }
             coVerify(exactly = 1) { mockDao.actualizar(any()) }
